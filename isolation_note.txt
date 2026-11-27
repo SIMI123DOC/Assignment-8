@@ -1,0 +1,66 @@
+# SET 1 – BANK FUNDS TRANSFER
+## Isolation Level Note
+
+### 1. AUTOCOMMIT
+
+AUTOCOMMIT is a MySQL feature that automatically saves changes after every SQL statement.
+
+- AUTOCOMMIT ON: Every statement is committed automatically.
+- AUTOCOMMIT OFF: Changes must be manually committed using COMMIT.
+- ROLLBACK: Reverses uncommitted changes.
+
+### 2. READ COMMITTED
+
+READ COMMITTED is a transaction isolation level.
+
+- A transaction can read only committed data.
+- Each SELECT statement gets the latest committed data.
+- If another transaction updates and commits a row, the first transaction can see the new value in its next SELECT.
+- Non-repeatable reads are possible.
+
+### 3. REPEATABLE READ
+
+REPEATABLE READ is the default isolation level in MySQL InnoDB.
+
+- A transaction reads from a consistent snapshot.
+- Repeated SELECT statements return the same committed snapshot values.
+- Changes committed by another transaction are not visible to ordinary consistent reads within the same transaction.
+- Non-repeatable reads are prevented.
+
+### 4. Comparison
+
+| Feature | READ COMMITTED | REPEATABLE READ |
+|---|---|---|
+| Reads committed data | Yes | Yes |
+| Sees newly committed changes in a later SELECT | Yes | No, for ordinary consistent reads |
+| Non-repeatable reads | Possible | Prevented |
+| MySQL InnoDB default | No | Yes |
+
+### 5. Two-Session Experiment
+
+Two MySQL Workbench sessions are used to demonstrate isolation levels.
+
+**Session A:**
+1. Set the isolation level.
+2. Start a transaction.
+3. Read the account balance.
+4. Read the same balance again after Session B commits an update.
+
+**Session B:**
+1. Start a transaction.
+2. Update the account balance.
+3. Commit the transaction.
+
+**READ COMMITTED Result:**
+Session A sees the updated balance in its second SELECT.
+
+**REPEATABLE READ Result:**
+Session A continues to see its original snapshot balance in its second SELECT.
+
+### 6. Conclusion
+
+READ COMMITTED allows transactions to see newly committed changes during execution.
+
+REPEATABLE READ provides consistent snapshot reads throughout a transaction.
+
+For banking systems, transaction isolation helps maintain data consistency and prevents incorrect balance readings during concurrent operations.
